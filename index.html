@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="pl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The One With The Quiz — Kultowy Quiz Przyjaciół</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        friendsPurple: '#5e4485',
+                        friendsPurpleDark: '#3f2b5e',
+                        friendsPurpleLight: '#7b5fa6',
+                        friendsYellow: '#f8d210',
+                        friendsRed: '#e53935',
+                        friendsBlue: '#1e88e5',
+                        perkGreen: '#1f4d3b',
+                        perkCream: '#fdf8ee',
+                    },
+                    fontFamily: {
+                        display: ['"Fredoka"', '"Inter"', 'sans-serif'],
+                        body: ['"Inter"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'frame': '0 0 0 6px #f8d210, 0 12px 30px rgba(0,0,0,0.3)',
+                        'btn-3d': '0 4px 0 rgba(0,0,0,0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Główne style i tło inspirowane fioletowymi drzwiami Moniki */
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .friends-dots {
+            letter-spacing: 0.12em;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .dot-r { color: #e53935; }
+        .dot-y { color: #f8d210; }
+        .dot-b { color: #1e88e5; }
+
+        /* Wzór subtelnych paneli drzwi w tle */
+        .door-pattern {
+            background-color: #f3effa;
+            background-image: 
+                radial-gradient(rgba(94, 68, 133, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.6), rgba(243,239,250,0.9));
+            background-size: 24px 24px, 100% 100%;
+        }
+
+        .dark .door-pattern {
+            background-color: #16111f;
+            background-image: 
+                radial-gradient(rgba(248, 210, 16, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(31, 22, 46, 0.9), rgba(18, 13, 26, 0.98));
+            background-size: 24px 24px, 100% 100%;
+        }
+
+        /* Żółta ramka w stylu wizjera z drzwi Moniki */
+        .yellow-frame {
+            border: 5px solid #f8d210;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25), inset 0 0 0 2px #d4af08;
+        }
+
+        .btn-press {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.2s ease;
+        }
+        .btn-press:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+
+        /* Animacje */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes pulseFast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .animate-pulse-fast {
+            animation: pulseFast 0.6s infinite;
+        }
+    </style>
+</head>
+<body class="door-pattern min-h-screen flex flex-col text-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+    <!-- GÓRNY PASEK NAWIGACYJNY -->
+    <header class="w-full sticky top-0 z-30 bg-friendsPurple dark:bg-friendsPurpleDark text-white shadow-lg border-b-4 border-friendsYellow transition-colors duration-300">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Logo / Powrót -->
+            <button id="btn-home" class="flex items-center gap-2 text-left focus:outline-none group" title="Wróć do menu głównego">
+                <div class="w-9 h-11 rounded border-2 border-friendsYellow bg-friendsPurpleLight/40 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
+                    <span class="text-friendsYellow text-lg font-bold">●</span>
+                </div>
+                <div class="leading-tight">
+                    <div class="friends-dots font-bold text-sm sm:text-base tracking-widest">
+                        F<span class="dot-r">•</span>R<span class="dot-b">•</span>I<span class="dot-y">•</span>E<span class="dot-r">•</span>N<span class="dot-b">•</span>D<span class="dot-y">•</span>S
+                    </div>
+                    <div class="text-[10px] sm:text-xs text-purple-200 font-medium">The One With The Quiz</div>
+                </div>
+            </button>
+
+            <!-- Przyciski kontrolne (Muzyka, SFX, Tryb ciemny, Info) -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="btn-music" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg transition btn-press" title="Włącz/Wyłącz muzykę w tle" aria-label="Muzyka w tle">
+                    <span id="icon-music">🎵</span>
+                </button>
+                <button id="btn-sfx" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg transition btn-press" title="Włącz/Wyłącz efekty dźwiękowe" aria-label="Efekty dźwiękowe">
+                    <span id="icon-sfx">🔊</span>
+                </button>
+                <button id="btn-theme" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg transition btn-press" title="Przełącz tryb ciemny/jasny" aria-label="Tryb ciemny">
+                    <span id="icon-theme">🌙</span>
+                </button>
+                <button id="btn-about" class="w-10 h-10 rounded-xl bg-friendsYellow text-friendsPurpleDark hover:bg-yellow-300 flex items-center justify-center font-bold text-base shadow transition btn-press" title="O grze / Autor" aria-label="O grze i autor">
+                    i
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- GŁÓWNA ZAWARTOŚĆ -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 flex flex-col justify-center">
+
+        <!-- EKRAN 1: MENU GŁÓWNE -->
+        <section id="screen-menu" class="animate-pop flex flex-col items-center text-center gap-6">
+            <!-- Baner w żółtej ramce -->
+            <div class="w-full max-w-2xl bg-friendsPurple dark:bg-friendsPurpleDark text-white rounded-3xl p-6 sm:p-10 yellow-frame relative overflow-hidden">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-friendsYellow text-xs sm:text-sm font-semibold mb-4">
+                    <span>☕</span> Inspirowane odcinkiem „The One with the Embryos”
+                </div>
+                <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight mb-3 drop-shadow">
+                    The One With The Quiz
+                </h1>
+                <p class="text-purple-100 text-sm sm:text-base max-w-lg mx-auto mb-6">
+                    Kultowy teleturniej o mieszkanie Moniki i Rachel! Wybierz kategorie, utrzymaj swoje 3 kawy w Central Perk i sprawdź się w <strong>Rundzie Błyskawicznej</strong>.
+                </p>
+
+                <!-- Rekord -->
+                <div class="inline-flex items-center gap-3 bg-black/25 px-5 py-2.5 rounded-2xl border border-white/10">
+                    <span class="text-xl">🏆</span>
+                    <div class="text-left">
+                        <div class="text-[11px] uppercase tracking-wider text-purple-200">Najlepszy wynik</div>
+                        <div class="font-display text-xl font-bold text-friendsYellow"><span id="menu-highscore">0</span> pkt</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Przyciski wyboru trybu -->
+            <div class="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button id="btn-start-board" class="btn-press bg-perkGreen hover:bg-emerald-800 text-white rounded-2xl p-5 shadow-lg border-b-4 border-emerald-950 flex flex-col items-center gap-2">
+                    <span class="text-3xl">📋</span>
+                    <span class="font-display text-xl font-bold">Runda Podstawowa</span>
+                    <span class="text-xs text-emerald-100">4 kategorie • 100–500 pkt • 3 kawy</span>
+                </button>
+                <button id="btn-start-lightning" class="btn-press bg-friendsRed hover:bg-red-700 text-white rounded-2xl p-5 shadow-lg border-b-4 border-red-900 flex flex-col items-center gap-2">
+                    <span class="text-3xl">⚡</span>
+                    <span class="font-display text-xl font-bold">Runda Błyskawiczna</span>
+                    <span class="text-xs text-red-100">60 sekund • Punkty za serię • Szybki ogień</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- EKRAN 2: PLANSZA KATEGORII (RUNDA PODSTAWOWA) -->
+        <section id="screen-board" class="hidden flex-col gap-5">
+            <!-- Pasek stanu gry -->
+            <div class="bg-white dark:bg-gray-800/90 rounded-2xl p-4 shadow-md border border-purple-100 dark:border-purple-900/50 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-4">
+                    <div>
+                        <div class="text-[11px] uppercase font-bold text-gray-500 dark:text-gray-400">Wynik</div>
+                        <div class="font-display text-2xl font-bold text-friendsPurple dark:text-friendsYellow"><span id="board-score">0</span> pkt</div>
+                    </div>
+                    <div class="h-8 w-px bg-gray-200 dark:bg-gray-700"></div>
+                    <div>
+                        <div class="text-[11px] uppercase font-bold text-gray-500 dark:text-gray-400">Seria</div>
+                        <div class="font-display text-xl font-bold text-emerald-600 dark:text-emerald-400">🔥 <span id="board-streak">0</span></div>
+                    </div>
+                </div>
+
+                <!-- Życia: 3 kawy w Central Perk -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 hidden sm:inline">Kawy:</span>
+                    <div id="board-lives" class="flex items-center gap-1 text-2xl" aria-label="Pozostałe życia"></div>
+                </div>
+
+                <button id="btn-go-lightning" class="btn-press px-4 py-2 rounded-xl bg-friendsRed hover:bg-red-700 text-white text-sm font-bold shadow flex items-center gap-1.5">
+                    <span>⚡</span> Runda Błyskawiczna
+                </button>
+            </div>
+
+            <!-- Siatka 4 kategorii -->
+            <div id="categories-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <!-- Generowane dynamicznie przez JS -->
+            </div>
+
+            <div class="text-center text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+                Wybierz kategorię i stawkę punktów, aby odpowiedzieć na pytanie.
+            </div>
+        </section>
+
+        <!-- EKRAN 3: PYTANIE (DLA OBU TRYBÓW) -->
+        <section id="screen-question" class="hidden flex-col items-center gap-4 max-w-3xl w-full mx-auto">
+            <!-- Nagłówek pytania -->
+            <div class="w-full flex items-center justify-between gap-2 bg-white dark:bg-gray-800 rounded-2xl px-4 py-3 shadow-sm border border-purple-100 dark:border-purple-900/50">
+                <div class="flex items-center gap-2">
+                    <span id="q-badge-cat" class="px-3 py-1 rounded-full text-xs font-bold bg-friendsPurple text-white">Kategoria</span>
+                    <span id="q-badge-pts" class="px-3 py-1 rounded-full text-xs font-bold bg-friendsYellow text-friendsPurpleDark">100 pkt</span>
+                </div>
+
+                <!-- Timer dla Rundy Błyskawicznej -->
+                <div id="lightning-timer-wrap" class="hidden items-center gap-2 px-3 py-1 rounded-full bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 font-display font-bold text-lg">
+                    <span>⏱️</span> <span id="lightning-timer">60</span>s
+                </div>
+
+                <div class="text-sm font-bold text-gray-700 dark:text-gray-300">
+                    Wynik: <span id="q-score" class="text-friendsPurple dark:text-friendsYellow">0</span>
+                </div>
+            </div>
+
+            <!-- Karta pytania -->
+            <div id="question-card" class="w-full bg-white dark:bg-gray-800 rounded-3xl p-5 sm:p-8 shadow-xl border-2 border-friendsPurple/20 dark:border-friendsPurpleLight/30 animate-pop">
+                <h2 id="question-text" class="font-display text-xl sm:text-2xl md:text-3xl font-bold text-center text-gray-900 dark:text-white leading-snug mb-6">
+                    Treść pytania...
+                </h2>
+
+                <!-- Opcje odpowiedzi -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <!-- Generowane przez JS -->
+                </div>
+
+                <!-- Informacja zwrotna / ciekawostka -->
+                <div id="feedback-box" class="hidden mt-5 p-4 rounded-2xl text-center font-medium text-sm sm:text-base transition-all"></div>
+            </div>
+        </section>
+
+        <!-- EKRAN 4: KONIEC GRY / PODSUMOWANIE -->
+        <section id="screen-end" class="hidden animate-pop flex-col items-center text-center max-w-xl mx-auto gap-5">
+            <div class="w-full bg-friendsPurple dark:bg-friendsPurpleDark text-white rounded-3xl p-6 sm:p-8 yellow-frame">
+                <div id="end-emoji" class="text-5xl sm:text-6xl mb-3">🏆</div>
+                <h2 id="end-title" class="font-display text-2xl sm:text-4xl font-bold mb-2">Koniec gry!</h2>
+                <p id="end-subtitle" class="text-purple-100 text-sm sm:text-base mb-5">Mieszkanie Moniki i Rachel jest Twoje!</p>
+
+                <div class="grid grid-cols-2 gap-3 mb-5">
+                    <div class="bg-black/25 rounded-2xl p-3">
+                        <div class="text-xs text-purple-200 uppercase">Twój wynik</div>
+                        <div class="font-display text-2xl sm:text-3xl font-bold text-friendsYellow"><span id="end-score">0</span></div>
+                    </div>
+                    <div class="bg-black/25 rounded-2xl p-3">
+                        <div class="text-xs text-purple-200 uppercase">Rekord</div>
+                        <div class="font-display text-2xl sm:text-3xl font-bold text-white"><span id="end-highscore">0</span></div>
+                    </div>
+                </div>
+
+                <div id="end-new-record" class="hidden mb-4 inline-block px-4 py-1 rounded-full bg-friendsYellow text-friendsPurpleDark font-bold text-xs sm:text-sm animate-bounce">
+                    🎉 NOWY REKORD!
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button id="btn-end-retry" class="btn-press px-6 py-3 rounded-xl bg-friendsYellow hover:bg-yellow-300 text-friendsPurpleDark font-bold shadow">
+                        🔄 Zagraj ponownie
+                    </button>
+                    <button id="btn-end-lightning" class="btn-press px-6 py-3 rounded-xl bg-friendsRed hover:bg-red-700 text-white font-bold shadow">
+                        ⚡ Runda Błyskawiczna
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- STOPKA Z INFORMACJĄ O AUTORZE -->
+    <footer class="w-full py-4 px-4 text-center text-xs sm:text-sm text-gray-600 dark:text-gray-400 border-t border-purple-200/70 dark:border-purple-900/50 bg-white/60 dark:bg-gray-900/60 backdrop-blur-sm">
+        <p>
+            The One With The Quiz • Inspirowane serialem <em>Friends</em> | 
+            Autor: <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener noreferrer" class="font-bold text-friendsPurple dark:text-friendsYellow hover:underline">Damian Kita</a>
+        </p>
+    </footer>
+
+    <!-- MODAL: O GRZE / AUTOR -->
+    <div id="modal-about" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-friendsYellow animate-pop relative">
+            <button id="btn-close-about" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center font-bold text-gray-600 dark:text-gray-200" aria-label="Zamknij">✕</button>
+            
+            <div class="text-center mb-4">
+                <div class="friends-dots font-bold text-xl mb-1">
+                    F<span class="dot-r">•</span>R<span class="dot-b">•</span>I<span class="dot-y">•</span>E<span class="dot-r">•</span>N<span class="dot-b">•</span>D<span class="dot-y">•</span>S
+                </div>
+                <h3 class="font-display text-xl font-bold text-friendsPurple dark:text-friendsYellow">O grze</h3>
+            </div>
+
+            <div class="text-sm text-gray-700 dark:text-gray-300 space-y-3 mb-5">
+                <p>
+                    <strong>„The One With The Quiz”</strong> to responsywny quiz stworzony w hołdzie kultowemu teleturniejowi Rossa z odcinka <em>„The One with the Embryos”</em> (sezon 4, odcinek 12).
+                </p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>Runda Podstawowa:</strong> 4 kategorie, 16 pytań za 100–500 pkt i 3 kawy (życia).</li>
+                    <li><strong>Runda Błyskawiczna:</strong> 60 sekund na jak najwięcej poprawnych odpowiedzi i bonusy za serię!</li>
+                    <li><strong>Dźwięk i muzyka:</strong> Generowane na żywo przez Web Audio API bez zewnętrznych plików.</li>
+                </ul>
+            </div>
+
+            <div class="bg-purple-50 dark:bg-purple-900/30 rounded-2xl p-4 text-center border border-purple-200 dark:border-purple-800">
+                <div class="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">Autor projektu</div>
+                <div class="font-display text-lg font-bold text-gray-900 dark:text-white mb-2">Damian Kita</div>
+                <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener noreferrer" class="btn-press inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-friendsPurple hover:bg-friendsPurpleDark text-white font-semibold text-sm shadow">
+                    <span>🔗</span> https://linktr.ee/kitadamian
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+         * 1. BAZA PYTAŃ (28 autentycznych pytań o serialu Friends)
+         * ========================================================= */
+        const CATEGORIES = [
+            { id: 'fobia', name: 'Fobia i Nawyk', icon: '🦆' },
+            { id: 'historia', name: 'Historia i Rodzina', icon: '👨‍👩‍👧‍👦' },
+            { id: 'wszystko', name: 'Wszystko o Wszystkim', icon: '📺' },
+            { id: 'praca', name: 'Praca i Kariera', icon: '💼' }
+        ];
+
+        const QUESTION_BANK = [
+            // --- Fobia i Nawyk ---
+            {
+                cat: 'fobia', pts: 100,
+                q: 'Jaka jest najdziwniejsza rzecz w szafie Moniki, którą odkrywa Chandler?',
+                options: ['Stare buty do stepowania', 'Chaos i bałagan', 'Kolekcja kaset VHS', 'Tajne zapasy słodyczy'],
+                answer: 1,
+                info: 'Perfekcjonistka Monica miała jedną sekretną szafę pełną strasznego bałaganu!'
+            },
+            {
+                cat: 'fobia', pts: 200,
+                q: 'Czego obsesyjnie nie lubi i czego się boi Chandler?',
+                options: ['Gołębi', 'Psów', 'Pająków', 'Winda'],
+                answer: 1,
+                info: 'Chandler przyznał się, że boi się psów (choć nie zawsze było to konsekwentne w serialu).'
+            },
+            {
+                cat: 'fobia', pts: 300,
+                q: 'Co sprawia, że Joey wpada w szał, gdy ktoś się z nim tym nie dzieli… albo raczej gdy ktoś zabiera to jemu?',
+                options: ['Pilot do TV', 'Jedzenie', 'Fotel', 'Koszulki'],
+                answer: 1,
+                info: '„Joey doesn’t share food!” — Joey nie dzieli się jedzeniem!'
+            },
+            {
+                cat: 'fobia', pts: 500,
+                q: 'Na co ma uczulenie Ross?',
+                options: ['Na koty', 'Na kiwi', 'Na orzeszki ziemne', 'Na truskawki'],
+                answer: 1,
+                info: 'Ross dostał silnej reakcji alergicznej po zjedzeniu ciasta z kiwi od Moniki.'
+            },
+            // --- Historia i Rodzina ---
+            {
+                cat: 'historia', pts: 100,
+                q: 'Ile sióstr ma Joey Tribbiani?',
+                options: ['5', '6', '7', '8'],
+                answer: 2,
+                info: 'Joey ma aż 7 sióstr: Ginę, Tinę, Dinę, Mary Angelę, Mary Therese, Cookie i Veronicę.'
+            },
+            {
+                cat: 'historia', pts: 200,
+                q: 'Jak brzmi imię i nazwisko widniejące na magazynie TV Guide dostarczanym Chandlerowi?',
+                options: ['Mr. Chandler Bing', 'Miss Chanandler Bong', 'Mrs. Chanandler Bing', 'Mr. Chanandler Bong'],
+                answer: 1,
+                info: 'To kultowe pytanie z odcinka z quizem! „Miss Chanandler Bong”.'
+            },
+            {
+                cat: 'historia', pts: 300,
+                q: 'Jak ma na imię pluszowy pingwin Joeya?',
+                options: ['Hugsy', 'Pingu', 'Waddles', 'Fluffy'],
+                answer: 0,
+                info: 'Hugsy to ulubiony towarzysz Joeya do spania!'
+            },
+            {
+                cat: 'historia', pts: 500,
+                q: 'Jak nazywał się kot, którego Phoebe uważała za wcielenie swojej matki?',
+                options: ['Julio', 'Smelly', 'Bambino', 'Tigger'],
+                answer: 0,
+                info: 'Phoebe znalazła kota o imieniu Julio i była przekonana, że to duch jej mamy.'
+            },
+            // --- Wszystko o Wszystkim ---
+            {
+                cat: 'wszystko', pts: 100,
+                q: 'Jaki składnik mięsny Rachel przypadkowo dodała do angielskiego deseru trifle?',
+                options: ['Kurczaka', 'Wołowinę z groszkiem i cebulą', 'Indyka', 'Bekon'],
+                answer: 1,
+                info: 'Dwie strony przepisów się skleiły — połączenie deseru z shepherd’s pie!'
+            },
+            {
+                cat: 'wszystko', pts: 200,
+                q: 'Jakie słowo krzyczy Ross podczas noszenia nowej sofy po schodach?',
+                options: ['STOP!', 'LIFT!', 'PIVOT!', 'TURN!'],
+                answer: 2,
+                info: '„PIVOT! PIVOT! PIVOT!” — jedna z najsłynniejszych scen w historii sitcomów.'
+            },
+            {
+                cat: 'wszystko', pts: 300,
+                q: 'Jak nazywa się kawiarnia, w której spotykają się przyjaciele?',
+                options: ['Central Coffee', 'Central Perk', 'Manhattan Beans', 'Java Park'],
+                answer: 1,
+                info: 'Central Perk — ich drugi dom z kultową pomarańczową kanapą.'
+            },
+            {
+                cat: 'wszystko', pts: 500,
+                q: 'Jaki tytuł nosi najsłynniejsza piosenka Phoebe Buffay?',
+                options: ['Crazy Dog', 'Smelly Cat', 'Sticky Shoes', 'New York City'],
+                answer: 1,
+                info: '„Smelly Cat, Smelly Cat, what are they feeding you?”'
+            },
+            // --- Praca i Kariera ---
+            {
+                cat: 'praca', pts: 100,
+                q: 'Jaki jest zawód Rossa Gellera?',
+                options: ['Archeolog', 'Paleontolog', 'Geolog', 'Biolog'],
+                answer: 1,
+                info: 'Ross jest paleontologiem i ma doktorat z tej dziedziny.'
+            },
+            {
+                cat: 'praca', pts: 200,
+                q: 'Czym zajmował się Chandler przez większość serialu?',
+                options: ['Jest transponsterem', 'Analizą statystyczną i rekonfiguracją danych', 'Jest księgowym w banku', 'Programistą baz danych'],
+                answer: 1,
+                info: 'Rachel w quizie krzyknęła „He’s a transponster!”, co było błędną odpowiedzią!'
+            },
+            {
+                cat: 'praca', pts: 300,
+                q: 'W jakiej operze mydlanej Joey grał dr. Drake’a Ramoraya?',
+                options: ['Moda na sukces', 'Days of Our Lives', 'Szpital miejski', 'Młodzi i gniewni'],
+                answer: 1,
+                info: 'Joey grał neurochirurga dr. Drake’a Ramoraya w „Days of Our Lives”.'
+            },
+            {
+                cat: 'praca', pts: 500,
+                q: 'W której sieci restauracji Monica musiała nosić blond perukę i śpiewać „YMCA”?',
+                options: ['Moondance Diner', 'Central Perk', 'Alessandro’s', 'Javu'],
+                answer: 0,
+                info: 'W restauracji Moondance Diner Monica nosiła perukę, kostium i jeździła na wrotkach.'
+            },
+            // --- Dodatkowe pytania do Rundy Błyskawicznej (razem 28+) ---
+            {
+                cat: 'wszystko', pts: 100,
+                q: 'Ile razy Ross Geller się rozwiódł w trakcie serialu?',
+                options: ['2 razy', '3 razy', '4 razy', '1 raz'],
+                answer: 1,
+                info: 'Carol, Emily i Rachel — 3 rozwody!'
+            },
+            {
+                cat: 'historia', pts: 100,
+                q: 'Jak miała na imię córka Rossa i Rachel?',
+                options: ['Emily', 'Emma', 'Ella', 'Erica'],
+                answer: 1,
+                info: 'Mała Emma Geller-Green.'
+            },
+            {
+                cat: 'fobia', pts: 100,
+                q: 'Która z przyjaciółek miała w przeszłości „kreatywne” podejście do higieny, ale później wygrała w tenisa stołowego?',
+                options: ['Rachel', 'Phoebe', 'Monica', 'Janice'],
+                answer: 2,
+                info: 'Monica jest niesamowicie ambitna i nie znosi przegrywać!'
+            },
+            {
+                cat: 'praca', pts: 100,
+                q: 'W jakiej firmie modowej pracowała Rachel przez wiele sezonów?',
+                options: ['Gucci', 'Ralph Lauren', 'Prada', 'Calvin Klein'],
+                answer: 1,
+                info: 'Rachel zaczęła w Central Perk, a skończyła w Ralph Lauren.'
+            },
+            {
+                cat: 'wszystko', pts: 100,
+                q: 'Jak brzmi słynne powiedzenie Joeya na podryw?',
+                options: ['What’s up?', 'How you doin’?', 'Hey there!', 'Nice to meet you'],
+                answer: 1,
+                info: '„How you doin’?” — działało prawie zawsze.'
+            },
+            {
+                cat: 'historia', pts: 100,
+                q: 'Jak nazywa się irytująca była dziewczyna Chandlera ze śmiechem przypominającym karabin?',
+                options: ['Kathy', 'Janice', 'Carol', 'Ursula'],
+                answer: 1,
+                info: '„OH. MY. GOD!” — Janice!'
+            },
+            {
+                cat: 'wszystko', pts: 100,
+                q: 'Kto pomalował się na pomarańczowo w solarium, licząc „Mississippi”?',
+                options: ['Joey', 'Chandler', 'Ross', 'Gunther'],
+                answer: 2,
+                info: 'Ross dostał podwójną dawkę opalenizny na przód!'
+            },
+            {
+                cat: 'historia', pts: 100,
+                q: 'Jak ma na imię siostra bliźniaczka Phoebe?',
+                options: ['Regina', 'Ursula', 'Erica', 'Susan'],
+                answer: 1,
+                info: 'Ursula Buffay, kelnerka z restauracji Riff’s.'
+            },
+            {
+                cat: 'wszystko', pts: 100,
+                q: 'Jakie zwierzęta hodowali Joey i Chandler w swoim mieszkaniu?',
+                options: ['Psa i kota', 'Kurczaka i kaczkę', 'Papugę i chomika', 'Dwie małpki'],
+                answer: 1,
+                info: 'Słynny Kurczak i Kaczka (Chick and Duck)!'
+            },
+            {
+                cat: 'praca', pts: 100,
+                q: 'Jak miał na imię menedżer Central Perk, który kochał się w Rachel?',
+                options: ['Mark', 'Gunther', 'Paul', 'Mike'],
+                answer: 1,
+                info: 'Gunther o włosach „jaśniejących jak słońce”.'
+            },
+            {
+                cat: 'historia', pts: 100,
+                q: 'Kto został mężem Phoebe w ostatnim sezonie?',
+                options: ['David', 'Mike Hannigan', 'Joey', 'Pete'],
+                answer: 1,
+                info: 'Mike Hannigan, grany przez Paula Rudda.'
+            },
+            {
+                cat: 'wszystko', pts: 100,
+                q: 'Co kupił Joey za pieniądze z pierwszej dużej roli?',
+                options: ['Białego psa z ceramiki', 'Czerwone Ferrari', 'Telewizor plazmowy', 'Nową lodówkę'],
+                answer: 0,
+                info: 'Wielki, biały, ceramiczny pies Pat!'
+            }
+        ];
+
+        /* =========================================================
+         * 2. SILNIK AUDIO (Web Audio API: Muzyka w tle + SFX)
+         * ========================================================= */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.musicEnabled = localStorage.getItem('friends_music') === 'true';
+                this.sfxEnabled = localStorage.getItem('friends_sfx') !== 'false';
+                this.musicTimer = null;
+                this.step = 0;
+                this.isPlayingMusic = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playTone(freq, type = 'triangle', duration = 0.15, vol = 0.1, delay = 0) {
+                if (!this.sfxEnabled) return;
+                this.init();
+                const now = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            }
+
+            playClick() {
+                this.playTone(620, 'sine', 0.06, 0.06);
+            }
+
+            playCorrect() {
+                this.playTone(523.25, 'triangle', 0.12, 0.12, 0);
+                this.playTone(659.25, 'triangle', 0.12, 0.12, 0.09);
+                this.playTone(783.99, 'triangle', 0.25, 0.14, 0.18);
+            }
+
+            playWrong() {
+                this.playTone(220, 'sawtooth', 0.18, 0.08, 0);
+                this.playTone(185, 'sawtooth', 0.28, 0.09, 0.14);
+            }
+
+            playLightningStart() {
+                this.playTone(440, 'square', 0.09, 0.06, 0);
+                this.playTone(554.37, 'square', 0.09, 0.06, 0.1);
+                this.playTone(659.25, 'square', 0.09, 0.06, 0.2);
+                this.playTone(880, 'square', 0.25, 0.08, 0.3);
+            }
+
+            playGameOver() {
+                this.playTone(392, 'triangle', 0.2, 0.1, 0);
+                this.playTone(349.23, 'triangle', 0.2, 0.1, 0.18);
+                this.playTone(329.63, 'triangle', 0.2, 0.1, 0.36);
+                this.playTone(261.63, 'triangle', 0.4, 0.12, 0.54);
+            }
+
+            // Rytmiczne "klaskanie" (clap) z białego szumu
+            playClap(vol = 0.05) {
+                if (!this.ctx || !this.musicEnabled) return;
+                const now = this.ctx.currentTime;
+                const bufferSize = this.ctx.sampleRate * 0.08;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1200;
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+            }
+
+            // Akord w tle w stylu lekkiego sitcomu
+            playMusicChord(freqs, dur = 0.28) {
+                if (!this.ctx || !this.musicEnabled) return;
+                const now = this.ctx.currentTime;
+                freqs.forEach(f => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now);
+                    gain.gain.setValueAtTime(0.025, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur);
+                });
+            }
+
+            startMusic() {
+                this.init();
+                if (this.isPlayingMusic) return;
+                this.isPlayingMusic = true;
+                const progression = [
+                    [261.63, 329.63, 392.00], // C
+                    [220.00, 261.63, 329.63], // Am
+                    [174.61, 220.00, 261.63], // F
+                    [196.00, 246.94, 293.66]  // G
+                ];
+                this.musicTimer = setInterval(() => {
+                    if (!this.musicEnabled) return;
+                    const chordIdx = Math.floor(this.step / 8) % progression.length;
+                    const beatInBar = this.step % 8;
+
+                    if (beatInBar === 0 || beatInBar === 3 || beatInBar === 6) {
+                        this.playMusicChord(progression[chordIdx], 0.25);
+                    }
+                    // Charakterystyczne klaskanie co takt
+                    if (chordIdx === 3 && (beatInBar === 2 || beatInBar === 3 || beatInBar === 4 || beatInBar === 5)) {
+                        this.playClap(0.045);
+                    }
+                    this.step++;
+                }, 220);
+            }
+
+            stopMusic() {
+                this.isPlayingMusic = false;
+                if (this.musicTimer) {
+                    clearInterval(this.musicTimer);
+                    this.musicTimer = null;
+                }
+            }
+
+            toggleMusic() {
+                this.musicEnabled = !this.musicEnabled;
+                localStorage.setItem('friends_music', this.musicEnabled);
+                if (this.musicEnabled) {
+                    this.startMusic();
+                } else {
+                    this.stopMusic();
+                }
+                return this.musicEnabled;
+            }
+
+            toggleSfx() {
+                this.sfxEnabled = !this.sfxEnabled;
+                localStorage.setItem('friends_sfx', this.sfxEnabled);
+                if (this.sfxEnabled) this.playClick();
+                return this.sfxEnabled;
+            }
+        }
+
+        const audio = new SoundEngine();
+
+        /* =========================================================
+         * 3. STAN GRY I ELEMENTY DOM
+         * ========================================================= */
+        const state = {
+            mode: 'board', // 'board' | 'lightning'
+            score: 0,
+            streak: 0,
+            lives: 3,
+            answeredIds: new Set(),
+            lightningPool: [],
+            lightningTime: 60,
+            lightningInterval: null,
+            highscore: parseInt(localStorage.getItem('friends_highscore') || '0', 10),
+            currentQuestion: null,
+            isAnsweringLocked: false
+        };
+
+        const els = {
+            screens: {
+                menu: document.getElementById('screen-menu'),
+                board: document.getElementById('screen-board'),
+                question: document.getElementById('screen-question'),
+                end: document.getElementById('screen-end')
+            },
+            menuHighscore: document.getElementById('menu-highscore'),
+            boardScore: document.getElementById('board-score'),
+            boardStreak: document.getElementById('board-streak'),
+            boardLives: document.getElementById('board-lives'),
+            categoriesGrid: document.getElementById('categories-grid'),
+            qBadgeCat: document.getElementById('q-badge-cat'),
+            qBadgePts: document.getElementById('q-badge-pts'),
+            qScore: document.getElementById('q-score'),
+            questionText: document.getElementById('question-text'),
+            questionCard: document.getElementById('question-card'),
+            optionsContainer: document.getElementById('options-container'),
+            feedbackBox: document.getElementById('feedback-box'),
+            lightningTimerWrap: document.getElementById('lightning-timer-wrap'),
+            lightningTimer: document.getElementById('lightning-timer'),
+            endEmoji: document.getElementById('end-emoji'),
+            endTitle: document.getElementById('end-title'),
+            endSubtitle: document.getElementById('end-subtitle'),
+            endScore: document.getElementById('end-score'),
+            endHighscore: document.getElementById('end-highscore'),
+            endNewRecord: document.getElementById('end-new-record'),
+            modalAbout: document.getElementById('modal-about'),
+            iconMusic: document.getElementById('icon-music'),
+            iconSfx: document.getElementById('icon-sfx'),
+            iconTheme: document.getElementById('icon-theme')
+        };
+
+        /* =========================================================
+         * 4. ZARZĄDZANIE EKRANAMI, MOTYWEM I DŹWIĘKIEM
+         * ========================================================= */
+        function showScreen(name) {
+            Object.values(els.screens).forEach(s => {
+                s.classList.add('hidden');
+                s.classList.remove('flex');
+            });
+            els.screens[name].classList.remove('hidden');
+            els.screens[name].classList.add('flex');
+        }
+
+        function applyTheme(isDark) {
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                els.iconTheme.textContent = '☀️';
+            } else {
+                document.documentElement.classList.remove('dark');
+                els.iconTheme.textContent = '🌙';
+            }
+            localStorage.setItem('friends_darkmode', isDark ? '1' : '0');
+        }
+
+        function updateAudioIcons() {
+            els.iconMusic.textContent = audio.musicEnabled ? '🎵' : '🔇';
+            els.iconSfx.textContent = audio.sfxEnabled ? '🔊' : '🔕';
+        }
+
+        function stopLightningTimer() {
+            if (state.lightningInterval) {
+                clearInterval(state.lightningInterval);
+                state.lightningInterval = null;
+            }
+            els.lightningTimerWrap.classList.add('hidden');
+            els.lightningTimerWrap.classList.remove('flex', 'animate-pulse-fast');
+        }
+
+        function saveHighscore() {
+            let isNew = false;
+            if (state.score > state.highscore) {
+                state.highscore = state.score;
+                localStorage.setItem('friends_highscore', state.highscore.toString());
+                isNew = true;
+            }
+            els.menuHighscore.textContent = state.highscore;
+            return isNew;
+        }
+
+        /* =========================================================
+         * 5. LOGIKA RUNDY PODSTAWOWEJ
+         * ========================================================= */
+        function startBoardGame() {
+            audio.playClick();
+            stopLightningTimer();
+            state.mode = 'board';
+            state.score = 0;
+            state.streak = 0;
+            state.lives = 3;
+            state.answeredIds.clear();
+            renderBoard();
+            showScreen('board');
+        }
+
+        function renderBoard() {
+            els.boardScore.textContent = state.score;
+            els.boardStreak.textContent = state.streak;
+
+            // Renderowanie 3 kaw (żyć)
+            let livesHtml = '';
+            for (let i = 0; i < 3; i++) {
+                livesHtml += i < state.lives
+                    ? '<span title="Pełna kawa">☕</span>'
+                    : '<span class="opacity-25 grayscale" title="Wypita kawa">☕</span>';
+            }
+            els.boardLives.innerHTML = livesHtml;
+
+            // Renderowanie 4 kategorii
+            els.categoriesGrid.innerHTML = '';
+            CATEGORIES.forEach(cat => {
+                const col = document.createElement('div');
+                col.className = 'flex flex-col gap-2 sm:gap-3';
+
+                const header = document.createElement('div');
+                header.className = 'bg-friendsPurple dark:bg-friendsPurpleDark text-white rounded-2xl p-3 text-center shadow border-b-4 border-friendsYellow min-h-[76px] flex flex-col items-center justify-center';
+                header.innerHTML = `<span class="text-xl mb-1">${cat.icon}</span><span class="font-display font-bold text-xs sm:text-sm leading-tight">${cat.name}</span>`;
+                col.appendChild(header);
+
+                const ptsList = [100, 200, 300, 500];
+                ptsList.forEach(pts => {
+                    const qObj = QUESTION_BANK.find(q => q.cat === cat.id && q.pts === pts);
+                    const qKey = `${cat.id}_${pts}`;
+                    const isUsed = state.answeredIds.has(qKey);
+
+                    const btn = document.createElement('button');
+                    btn.className = isUsed
+                        ? 'rounded-2xl py-4 sm:py-5 font-display font-bold text-lg sm:text-2xl bg-gray-200 dark:bg-gray-800/50 text-gray-400 dark:text-gray-600 cursor-not-allowed border border-gray-300 dark:border-gray-700'
+                        : 'btn-press rounded-2xl py-4 sm:py-5 font-display font-bold text-lg sm:text-2xl bg-white dark:bg-gray-800 text-friendsPurple dark:text-friendsYellow shadow-md hover:bg-friendsYellow hover:text-friendsPurpleDark dark:hover:bg-friendsYellow dark:hover:text-friendsPurpleDark border-b-4 border-purple-200 dark:border-purple-900';
+                    btn.textContent = isUsed ? '✓' : `${pts}`;
+                    btn.disabled = isUsed || !qObj;
+                    btn.addEventListener('click', () => {
+                        audio.playClick();
+                        openQuestion(qObj, qKey);
+                    });
+                    col.appendChild(btn);
+                });
+
+                els.categoriesGrid.appendChild(col);
+            });
+        }
+
+        /* =========================================================
+         * 6. LOGIKA RUNDY BŁYSKAWICZNEJ (60 SEKUND)
+         * ========================================================= */
+        function shuffle(arr) {
+            return [...arr].sort(() => Math.random() - 0.5);
+        }
+
+        function startLightningRound(keepScore = false) {
+            audio.playLightningStart();
+            stopLightningTimer();
+            state.mode = 'lightning';
+            if (!keepScore) {
+                state.score = 0;
+                state.streak = 0;
+            }
+            state.lightningPool = shuffle(QUESTION_BANK);
+            state.lightningTime = 60;
+
+            els.lightningTimerWrap.classList.remove('hidden');
+            els.lightningTimerWrap.classList.add('flex');
+            els.lightningTimer.textContent = state.lightningTime;
+
+            state.lightningInterval = setInterval(() => {
+                state.lightningTime--;
+                els.lightningTimer.textContent = state.lightningTime;
+                if (state.lightningTime <= 10) {
+                    els.lightningTimerWrap.classList.add('animate-pulse-fast');
+                }
+                if (state.lightningTime <= 0) {
+                    stopLightningTimer();
+                    endGame('Czas minął! Świetna Runda Błyskawiczna!');
+                }
+            }, 1000);
+
+            nextLightningQuestion();
+        }
+
+        function nextLightningQuestion() {
+            if (state.lightningPool.length === 0) {
+                state.lightningPool = shuffle(QUESTION_BANK);
+            }
+            const qObj = state.lightningPool.pop();
+            openQuestion(qObj, null);
+        }
+
+        /* =========================================================
+         * 7. WYŚWIETLANIE I SPRAWDZANIE PYTANIA
+         * ========================================================= */
+        function openQuestion(qObj, qKey) {
+            state.currentQuestion = { ...qObj, key: qKey };
+            state.isAnsweringLocked = false;
+
+            const catInfo = CATEGORIES.find(c => c.id === qObj.cat) || { name: 'Quiz', icon: '⚡' };
+            els.qBadgeCat.textContent = `${catInfo.icon} ${catInfo.name}`;
+            els.qBadgePts.textContent = state.mode === 'lightning' ? '⚡ 200 pkt + bonus' : `${qObj.pts} pkt`;
+            els.qScore.textContent = state.score;
+            els.questionText.textContent = qObj.q;
+
+            els.feedbackBox.classList.add('hidden');
+            els.questionCard.classList.remove('animate-shake');
+
+            els.optionsContainer.innerHTML = '';
+            qObj.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-press w-full text-left p-4 rounded-2xl border-2 border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-gray-900/50 hover:border-friendsPurple dark:hover:border-friendsYellow hover:bg-purple-50 dark:hover:bg-gray-700 font-semibold text-sm sm:text-base flex items-center gap-3 min-h-[60px]';
+                const letter = ['A', 'B', 'C', 'D'][idx];
+                btn.innerHTML = `<span class="w-8 h-8 shrink-0 rounded-lg bg-friendsPurple text-white font-display font-bold flex items-center justify-center text-sm">${letter}</span><span>${opt}</span>`;
+                btn.addEventListener('click', () => handleAnswer(idx, btn));
+                els.optionsContainer.appendChild(btn);
+            });
+
+            showScreen('question');
+        }
+
+        function handleAnswer(selectedIdx, clickedBtn) {
+            if (state.isAnsweringLocked) return;
+            state.isAnsweringLocked = true;
+
+            const q = state.currentQuestion;
+            const isCorrect = selectedIdx === q.answer;
+            const optionBtns = els.optionsContainer.querySelectorAll('button');
+
+            optionBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-100 font-bold text-sm sm:text-base flex items-center gap-3 min-h-[60px]';
+                }
+            });
+
+            if (isCorrect) {
+                audio.playCorrect();
+                state.streak++;
+                const basePts = state.mode === 'lightning' ? 200 : q.pts;
+                const bonus = state.streak >= 3 ? 50 : 0;
+                state.score += basePts + bonus;
+                els.qScore.textContent = state.score;
+
+                els.feedbackBox.className = 'mt-5 p-4 rounded-2xl text-center font-medium text-sm sm:text-base bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700';
+                els.feedbackBox.innerHTML = `<strong>✅ Dobrze! +${basePts + bonus} pkt${bonus ? ' (Bonus za serię!)' : ''}</strong><div class="mt-1 text-xs sm:text-sm opacity-90">${q.info}</div>`;
+            } else {
+                audio.playWrong();
+                state.streak = 0;
+                clickedBtn.className = 'w-full text-left p-4 rounded-2xl border-2 border-red-600 bg-red-100 dark:bg-red-900/60 text-red-900 dark:text-red-100 font-bold text-sm sm:text-base flex items-center gap-3 min-h-[60px]';
+                els.questionCard.classList.add('animate-shake');
+
+                if (state.mode === 'board') {
+                    state.lives--;
+                }
+
+                els.feedbackBox.className = 'mt-5 p-4 rounded-2xl text-center font-medium text-sm sm:text-base bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-700';
+                els.feedbackBox.innerHTML = `<strong>❌ Niestety, nie tym razem!</strong><div class="mt-1 text-xs sm:text-sm opacity-90">${q.info}</div>`;
+            }
+
+            if (q.key) {
+                state.answeredIds.add(q.key);
+            }
+
+            const delay = state.mode === 'lightning' ? 950 : 1800;
+            setTimeout(() => {
+                if (state.mode === 'lightning') {
+                    if (state.lightningTime > 0) {
+                        nextLightningQuestion();
+                    }
+                } else {
+                    if (state.lives <= 0) {
+                        endGame('Skończyły się kawy w Central Perk!');
+                    } else if (state.answeredIds.size >= 16) {
+                        endGame('Ukończyłeś wszystkie kategorie! Czas na rundę błyskawiczną!');
+                    } else {
+                        renderBoard();
+                        showScreen('board');
+                    }
+                }
+            }, delay);
+        }
+
+        function endGame(subtitle) {
+            stopLightningTimer();
+            audio.playGameOver();
+            const isNewRecord = saveHighscore();
+
+            els.endScore.textContent = state.score;
+            els.endHighscore.textContent = state.highscore;
+            els.endSubtitle.textContent = subtitle;
+            els.endEmoji.textContent = state.score >= 2000 ? '🏆' : state.score >= 800 ? '🎉' : '☕';
+            els.endNewRecord.classList.toggle('hidden', !isNewRecord);
+
+            showScreen('end');
+        }
+
+        /* =========================================================
+         * 8. INICJALIZACJA I EVENT LISTENERY
+         * ========================================================= */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Tryb ciemny z localStorage
+            const savedTheme = localStorage.getItem('friends_darkmode');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyTheme(savedTheme === null ? prefersDark : savedTheme === '1');
+
+            // Rekord i ikony audio
+            els.menuHighscore.textContent = state.highscore;
+            updateAudioIcons();
+
+            // Nawigacja
+            document.getElementById('btn-home').addEventListener('click', () => {
+                audio.playClick();
+                stopLightningTimer();
+                showScreen('menu');
+            });
+
+            document.getElementById('btn-start-board').addEventListener('click', startBoardGame);
+            document.getElementById('btn-start-lightning').addEventListener('click', () => startLightningRound(false));
+            document.getElementById('btn-go-lightning').addEventListener('click', () => startLightningRound(true));
+            document.getElementById('btn-end-retry').addEventListener('click', startBoardGame);
+            document.getElementById('btn-end-lightning').addEventListener('click', () => startLightningRound(false));
+
+            // Przyciski Audio & Theme
+            document.getElementById('btn-music').addEventListener('click', () => {
+                audio.toggleMusic();
+                updateAudioIcons();
+            });
+            document.getElementById('btn-sfx').addEventListener('click', () => {
+                audio.toggleSfx();
+                updateAudioIcons();
+            });
+            document.getElementById('btn-theme').addEventListener('click', () => {
+                audio.playClick();
+                applyTheme(!document.documentElement.classList.contains('dark'));
+            });
+
+            // Modal O grze / Autor
+            document.getElementById('btn-about').addEventListener('click', () => {
+                audio.playClick();
+                els.modalAbout.classList.remove('hidden');
+            });
+            document.getElementById('btn-close-about').addEventListener('click', () => {
+                audio.playClick();
+                els.modalAbout.classList.add('hidden');
+            });
+            els.modalAbout.addEventListener('click', (e) => {
+                if (e.target === els.modalAbout) els.modalAbout.classList.add('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
